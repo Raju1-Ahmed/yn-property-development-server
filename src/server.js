@@ -11,6 +11,8 @@ import { getEnv } from './config/env.js';
 const app = express();
 const nodeEnvironment = getEnv('NODE_ENV', 'development');
 const port = Number(getEnv('PORT', 5000));
+const cookieSameSite = String(getEnv('COOKIE_SAMESITE', nodeEnvironment === 'production' ? 'none' : 'lax')).toLowerCase();
+const cookieSecure = cookieSameSite === 'none' || nodeEnvironment === 'production';
 const adminEmail = getEnv('ADMIN_EMAIL');
 const adminPassword = getEnv('ADMIN_PASSWORD');
 const normaliseFrontendOrigin = (origin) => origin
@@ -31,6 +33,8 @@ const frontendOrigins = [...new Set([
   'https://ynbuildingandcivil.com.au',
   'https://www.ynbuildingandcivil.com.au',
 ])];
+
+app.set('trust proxy', 1);
 
 if (!getEnv('MONGODB_URI') || !adminEmail || !adminPassword || !getEnv('SESSION_SECRET')) {
   throw new Error('Missing MONGODB_URI, YNDEV_ADMIN_EMAIL, YNDEV_ADMIN_PASSWORD or SESSION_SECRET in Server/.env');
@@ -103,8 +107,8 @@ app.post('/api/admin/login', (request, response) => {
 
   response.cookie('yn_admin_session', createSessionToken(email), {
     httpOnly: true,
-    sameSite: nodeEnvironment === 'production' ? 'none' : getEnv('COOKIE_SAMESITE', 'lax'),
-    secure: nodeEnvironment === 'production',
+    sameSite: cookieSameSite,
+    secure: cookieSecure,
     maxAge: 8 * 60 * 60 * 1000,
   });
   return response.json({ ok: true });
