@@ -26,6 +26,8 @@ const frontendOrigins = [...new Set([
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'https://yn-property-development.netlify.app',
+  'https://ynpropertydevelopment.com.au',
+  'https://www.ynpropertydevelopment.com.au',
   'https://ynbuildingandcivil.com.au',
   'https://www.ynbuildingandcivil.com.au',
 ])];
